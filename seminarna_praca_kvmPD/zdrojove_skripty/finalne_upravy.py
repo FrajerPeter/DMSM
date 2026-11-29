@@ -185,6 +185,30 @@ for p in ['2) Hodnota TM posledného','3) TPᵢ je najnižšia','4) Rezerva uzla
 set_text(starts('Výsledky sú zapísané v sieťovom grafe'),'Výsledky sú zapísané v sieťovom grafe (Obrázok 1). V uzle je hore jeho číslo, vľavo dole TMᵢ a vpravo dole TPᵢ. Nad šípkou je ZM, činnosť s dobou trvania y a KM, pod šípkou ZP, RC a KP (pri šikmých hranách v rámčeku). Údaje sa čítajú v smere šípky, kritická cesta je vyznačená hrubou čiarou.')
 set_text(starts('Kritické činnosti: 9 z 12'),'Kritické činnosti: 9 z 12 činností je kritických, projekt je teda časovo veľmi napätý. Najväčšiu neistotu majú vybavovanie ohlásenia na úradoch (E) a výroba nábytku (I) s rozptylom 9 – pri E je vhodné podať kompletnú dokumentáciu, pri murárskych prácach (H) zmluvne zaviazať dodávateľa termínom a sankciou za omeškanie.')
 
+
+# ---------- Excel sheet image (Obrázok 1), graph becomes Obrázok 2
+replace_text(starts('Obrázok 1:'),'Obrázok 1:','Obrázok 2:')
+replace_text(starts('Výsledky sú zapísané v sieťovom grafe'),'(Obrázok 1)','(Obrázok 2)')
+shutil.copy('../shot/excel_list.png','y/word/media/excel_list.png')
+rels=open('y/word/_rels/document.xml.rels',encoding='utf8').read()
+if 'excel_list.png' not in rels:
+    rels=rels.replace('</Relationships>','<Relationship Id="rId777" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/excel_list.png"/></Relationships>')
+    open('y/word/_rels/document.xml.rels','w',encoding='utf8').write(rels)
+gm=find(lambda t,x:'<w:drawing>' in x)
+gx=gm.group(0)
+dr=gx[gx.index('<w:drawing>'):gx.index('</w:drawing>')+12]
+cx=5760000; cy=int(cx*468/2090)
+dr2=re.sub(r'r:embed="[^"]+"','r:embed="rId777"',dr)
+dr2=re.sub(r'cx="\d+" cy="\d+"',f'cx="{cx}" cy="{cy}"',dr2)
+dr2=re.sub(r'<wp:docPr id="\d+" name="[^"]*"','<wp:docPr id="777" name="Excel hárok"',dr2)
+dr2=re.sub(r'<pic:cNvPr id="\d+" name="[^"]*"','<pic:cNvPr id="777" name="excel_list.png"',dr2)
+gpp=ppr(gx)
+capm=find(starts('Obrázok 2:')); cpp=ppr(capm.group(0)); crp=first_rpr(capm.group(0))
+img='<w:p>'+gpp+'<w:r>'+dr2+'</w:r></w:p>'+'<w:p>'+cpp+run('Obrázok 1: Model úlohy v hárku MS Excel s optimálnym riešením',crp)+'</w:p>'
+insert_after(starts('Metóda riešenia: Simplex LP'),img)
+delete_table_after_caption('Tabuľka 2: Vstupné')
+set_text(starts('Model bol prenesený do hárku'),'Model bol prenesený do hárku v MS Excel (Obrázok 1). Riadok 5 obsahuje meniace sa bunky s počtami jednotiek x₁ až x₆, v riadkoch 6 až 12 sú koeficienty účelovej funkcie a obmedzení. Ľavé strany všetkých obmedzení aj účelová funkcia sa počítajú funkciou SUMPRODUCT, ktorá vynásobí vektor premenných vektorom koeficientov a výsledky sčíta.')
+
 # ---------- renumber tables sequentially and fix references
 caps=[]
 for mm in P.finditer(u):
